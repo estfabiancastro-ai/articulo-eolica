@@ -1,0 +1,20 @@
+\begin{table}[!t]
+\centering
+\caption{Líneas base ARIMA/SARIMA seleccionadas por AIC y valor $p$ de la prueba de Ljung--Box (24 rezagos) sobre los residuos.}
+\label{tab:aic}
+\small\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lcrccrc}
+\toprule
+& \multicolumn{3}{c}{ARIMA$(p,d,q)$} & \multicolumn{3}{c}{SARIMA$(p,d,q)(P,D,Q)_{24}$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+TSO & Orden & AIC & LB $p$ & Orden & AIC & LB $p$ \\
+\midrule
+TenneT & (2,1,2) & 63596 & $<$0,001 & (2,1,2)(1,0,1) & 63281 & $<$0,001 \\
+50Hertz & (2,1,2) & 65463 & $<$0,001 & (2,1,2)(1,0,1) & 65076 & $<$0,001 \\
+Amprion & (3,1,3) & 63622 & $<$0,001 & (3,1,3)(1,0,1) & 63442 & 0,002 \\
+TransnetBW & (2,1,2) & 47559 & $<$0,001 & (2,1,2)(1,0,1) & 47467 & 0,012 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

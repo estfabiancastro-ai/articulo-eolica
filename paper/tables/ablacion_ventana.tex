@@ -1,0 +1,20 @@
+\begin{table}[!t]
+\centering
+\caption{Ablación de la ventana de entrada $L$ de la LSTM: MSE de validación (escala estandarizada) y nRMSE 1--24\,h de prueba (\%), media\,$\pm$\,desv. est. de las semillas. En negrita, el menor MSE de validación.}
+\label{tab:ablacion}
+\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{2}{c}{$L=24$\,h} & \multicolumn{2}{c}{$L=48$\,h} & \multicolumn{2}{c}{$L=72$\,h} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+TSO & Val. & Prueba & Val. & Prueba & Val. & Prueba \\
+\midrule
+TenneT & 0,158\,$\pm$\,0,005 & 9,66\,$\pm$\,0,18 & \textbf{0,157\,$\pm$\,0,007} & 9,92\,$\pm$\,0,39 & 0,159\,$\pm$\,0,004 & 10,10\,$\pm$\,0,23 \\
+50Hertz & 0,253\,$\pm$\,0,013 & 10,12\,$\pm$\,0,30 & 0,235\,$\pm$\,0,008 & 10,75\,$\pm$\,0,55 & \textbf{0,232\,$\pm$\,0,011} & 11,18\,$\pm$\,0,68 \\
+Amprion & \textbf{0,179\,$\pm$\,0,005} & 9,20\,$\pm$\,0,61 & 0,182\,$\pm$\,0,002 & 8,51\,$\pm$\,0,30 & 0,181\,$\pm$\,0,008 & 8,79\,$\pm$\,0,38 \\
+TransnetBW & 0,169\,$\pm$\,0,005 & 7,32\,$\pm$\,0,12 & \textbf{0,152\,$\pm$\,0,007} & 7,81\,$\pm$\,0,77 & 0,159\,$\pm$\,0,018 & 8,11\,$\pm$\,0,61 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

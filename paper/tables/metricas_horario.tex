@@ -1,0 +1,43 @@
+\begin{table*}[!t]
+\centering
+\caption{Pronóstico horario de las próximas 24\,h con origen móvil diario (60 orígenes de prueba). nRMSE en \% de la capacidad aproximada (máximo previo a la prueba), por horizonte y por bloques de horizontes (1--6\,h y 7--24\,h, errores agrupados); MAE y RMSE en las unidades del conjunto de datos; SS: mejora del RMSE frente a persistencia (\%). LSTM: media\,$\pm$\,desv. est. de 5 semillas; LSTM ens.: promedio de los pronósticos de las 5 semillas. En negrita, el menor nRMSE por TSO y columna.}
+\label{tab:metricas}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+& & \multicolumn{4}{c}{nRMSE (\%) por horizonte} & \multicolumn{2}{c}{nRMSE (\%) por bloque} & \multicolumn{4}{c}{Promedio 1--24\,h} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-12}
+TSO & Modelo & $h{=}1$ & $h{=}6$ & $h{=}12$ & $h{=}24$ & 1--6\,h & 7--24\,h & MAE & RMSE & nRMSE & SS \\
+\midrule
+\multirow{6}{*}{TenneT} & Persistencia & 1,55 & 6,78 & 12,55 & 10,58 & 4,61 & 11,15 & 44,9 & 71,5 & 9,93 & -- \\
+ & Pers. estacional & 10,01 & 13,22 & 17,80 & 10,58 & 11,33 & 14,97 & 59,9 & 101,9 & 14,15 & $-$42,4 \\
+ & ARIMA & 1,04 & 5,67 & 12,19 & 8,87 & \textbf{3,68} & 10,26 & 41,6 & 65,4 & 9,08 & 8,6 \\
+ & SARIMA & \textbf{1,02} & \textbf{5,66} & \textbf{11,93} & \textbf{8,83} & 3,69 & \textbf{10,16} & 41,9 & 64,8 & \textbf{8,99} & 9,5 \\
+ & LSTM & 1,62\,$\pm$\,0,41 & 6,43\,$\pm$\,0,51 & 12,35\,$\pm$\,0,26 & 10,42\,$\pm$\,0,66 & 4,21\,$\pm$\,0,31 & 11,19\,$\pm$\,0,44 & 47,0\,$\pm$\,2,2 & 71,4\,$\pm$\,2,8 & 9,92\,$\pm$\,0,39 & 0,2\,$\pm$\,3,9 \\
+ & LSTM ens. & 1,30 & 6,32 & 12,24 & 10,26 & 4,08 & 11,05 & 46,4 & 70,5 & 9,79 & 1,4 \\
+\midrule
+\multirow{6}{*}{50Hertz} & Persistencia & 1,74 & 6,33 & 11,82 & 13,59 & 4,37 & 12,28 & 47,2 & 77,4 & 10,86 & -- \\
+ & Pers. estacional & 13,27 & 11,08 & 15,69 & 13,59 & 12,17 & 15,46 & 62,5 & 104,9 & 14,70 & $-$35,4 \\
+ & ARIMA & \textbf{0,91} & \textbf{4,57} & 10,69 & 10,42 & \textbf{3,06} & 10,45 & 39,3 & 65,5 & 9,18 & 15,5 \\
+ & SARIMA & 0,94 & 4,64 & \textbf{10,54} & \textbf{10,28} & 3,13 & \textbf{10,36} & 41,0 & 64,9 & \textbf{9,10} & 16,1 \\
+ & LSTM & 1,87\,$\pm$\,0,30 & 5,63\,$\pm$\,0,58 & 11,23\,$\pm$\,0,47 & 13,11\,$\pm$\,0,59 & 4,00\,$\pm$\,0,50 & 12,20\,$\pm$\,0,62 & 49,3\,$\pm$\,3,0 & 76,7\,$\pm$\,3,9 & 10,75\,$\pm$\,0,55 & 1,0\,$\pm$\,5,0 \\
+ & LSTM ens. & 1,67 & 5,35 & 10,96 & 12,93 & 3,80 & 11,99 & 48,3 & 75,3 & 10,55 & 2,8 \\
+\midrule
+\multirow{6}{*}{Amprion} & Persistencia & 1,48 & 5,53 & \textbf{9,29} & 12,59 & 4,09 & 9,58 & 26,0 & 39,2 & 8,55 & -- \\
+ & Pers. estacional & 13,50 & 15,42 & 15,89 & 12,59 & 15,00 & 14,22 & 38,4 & 66,1 & 14,42 & $-$68,7 \\
+ & ARIMA & \textbf{1,20} & 5,13 & 9,54 & \textbf{10,21} & 3,65 & 9,12 & 25,1 & 37,2 & 8,10 & 5,2 \\
+ & SARIMA & 1,20 & \textbf{5,12} & 9,53 & 10,24 & \textbf{3,65} & \textbf{9,10} & 25,0 & 37,1 & \textbf{8,09} & 5,3 \\
+ & LSTM & 1,96\,$\pm$\,0,10 & 5,68\,$\pm$\,0,21 & 9,81\,$\pm$\,0,38 & 11,17\,$\pm$\,0,26 & 4,22\,$\pm$\,0,17 & 9,52\,$\pm$\,0,35 & 27,1\,$\pm$\,0,5 & 39,0\,$\pm$\,1,4 & 8,51\,$\pm$\,0,30 & 0,4\,$\pm$\,3,5 \\
+ & LSTM ens. & 1,78 & 5,63 & 9,75 & 11,11 & 4,14 & 9,46 & 26,9 & 38,7 & 8,45 & 1,1 \\
+\midrule
+\multirow{6}{*}{TransnetBW} & Persistencia & \textbf{1,69} & 5,01 & 7,62 & 9,46 & 4,12 & 7,37 & 7,2 & 10,9 & 6,71 & -- \\
+ & Pers. estacional & 10,08 & 13,27 & 13,98 & 9,46 & 12,53 & 11,87 & 11,1 & 19,5 & 12,04 & $-$79,4 \\
+ & ARIMA & 1,77 & 4,66 & 7,61 & \textbf{7,75} & \textbf{4,00} & 6,79 & 6,5 & 10,1 & 6,21 & 7,4 \\
+ & SARIMA & 1,78 & \textbf{4,63} & \textbf{7,50} & 7,75 & 4,01 & \textbf{6,67} & 6,3 & 9,9 & \textbf{6,12} & 8,8 \\
+ & LSTM & 1,87\,$\pm$\,0,07 & 5,71\,$\pm$\,0,90 & 8,76\,$\pm$\,0,93 & 10,20\,$\pm$\,0,91 & 4,53\,$\pm$\,0,44 & 8,63\,$\pm$\,0,86 & 9,1\,$\pm$\,0,5 & 12,6\,$\pm$\,1,2 & 7,81\,$\pm$\,0,77 & $-$16,4\,$\pm$\,11,4 \\
+ & LSTM ens. & 1,79 & 5,55 & 8,52 & 10,05 & 4,42 & 8,45 & 9,1 & 12,4 & 7,64 & $-$13,9 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

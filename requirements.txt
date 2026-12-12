@@ -1,0 +1,9 @@
+numpy
+pandas
+scipy
+matplotlib
+statsmodels>=0.14
+scikit-learn
+torch          # opcional (LSTM). Para GPU instala desde pytorch.org
+ipykernel      # para usar notebooks en VS Code si lo necesitas
+kagglehub

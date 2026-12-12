@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\centering
+\caption{Estadístico de Diebold--Mariano (pérdida cuadrática, corrección de Harvey) de la LSTM frente a cada línea base, por horizonte. Valores negativos favorecen a la LSTM; la pérdida de la LSTM es la media de las semillas. $^{*}p<0{,}05$; $^{**}p<0{,}01$.}
+\label{tab:dm}
+\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+& \multicolumn{5}{c}{LSTM vs ARIMA} & \multicolumn{5}{c}{LSTM vs persistencia} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+TSO \textbackslash{} $h$ & 1 & 6 & 12 & 24 & 1--24 & 1 & 6 & 12 & 24 & 1--24 \\
+\midrule
+TenneT & 5,37$^{**}$ & 1,09 & 0,20 & 1,97 & 1,10 & 0,48 & $-$0,80 & $-$0,31 & $-$0,13 & $-$0,02 \\
+50Hertz & 2,14$^{*}$ & 2,00$^{*}$ & 1,48 & 1,62 & 1,95 & 0,38 & $-$1,29 & $-$0,79 & $-$0,39 & $-$0,12 \\
+Amprion & 3,97$^{**}$ & 1,24 & 0,41 & 1,64 & 0,83 & 2,58$^{*}$ & 0,39 & 0,74 & $-$1,70 & $-$0,06 \\
+TransnetBW & 0,38 & 1,90 & 1,78 & 3,19$^{**}$ & 3,21$^{**}$ & 1,12 & 1,34 & 0,91 & 0,77 & 1,73 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

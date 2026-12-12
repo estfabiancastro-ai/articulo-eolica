@@ -1,0 +1,37 @@
+\begin{table}[!t]
+\centering
+\caption{Variantes de la LSTM ($L=48$\,h): MSE de validación (escala estandarizada) y nRMSE de prueba (\%), media de 5 semillas. La variante se elige solo por validación (en negrita, el menor MSE de validación).}
+\label{tab:variantes}
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{llcrrr}
+\toprule
+TSO & Variante & MSE val. & $h{=}1$ & $h{=}24$ & 1--24\,h \\
+\midrule
+\multirow{5}{*}{TenneT} & Base & 0,166\,$\pm$\,0,006 & 1,49 & 10,81 & 10,58\,$\pm$\,0,80 \\
+ & Residual & 0,159\,$\pm$\,0,006 & 1,42 & 11,12 & 10,89\,$\pm$\,0,77 \\
+ & Hora & 0,157\,$\pm$\,0,007 & 1,62 & 10,42 & 9,92\,$\pm$\,0,39 \\
+ & Residual + hora & 0,158\,$\pm$\,0,002 & 1,52 & 10,58 & 10,24\,$\pm$\,0,16 \\
+ & Hora + 4 regiones & \textbf{0,156\,$\pm$\,0,015} & 2,38 & 10,10 & 9,73\,$\pm$\,1,22 \\
+\midrule
+\multirow{5}{*}{50Hertz} & Base & 0,274\,$\pm$\,0,022 & 1,65 & 14,07 & 11,16\,$\pm$\,1,22 \\
+ & Residual & 0,284\,$\pm$\,0,016 & 1,62 & 13,71 & 11,26\,$\pm$\,0,88 \\
+ & Hora & 0,235\,$\pm$\,0,008 & 1,87 & 13,11 & 10,75\,$\pm$\,0,55 \\
+ & Residual + hora & 0,246\,$\pm$\,0,013 & 1,62 & 14,07 & 11,40\,$\pm$\,0,40 \\
+ & Hora + 4 regiones & \textbf{0,233\,$\pm$\,0,007} & 3,42 & 11,20 & 9,45\,$\pm$\,0,40 \\
+\midrule
+\multirow{5}{*}{Amprion} & Base & 0,179\,$\pm$\,0,002 & 2,22 & 11,44 & 9,04\,$\pm$\,0,52 \\
+ & Residual & 0,176\,$\pm$\,0,002 & 1,47 & 11,91 & 9,24\,$\pm$\,0,48 \\
+ & Hora & 0,182\,$\pm$\,0,002 & 1,96 & 11,17 & 8,51\,$\pm$\,0,30 \\
+ & Residual + hora & \textbf{0,173\,$\pm$\,0,006} & 1,51 & 11,89 & 8,86\,$\pm$\,0,32 \\
+ & Hora + 4 regiones & 0,184\,$\pm$\,0,004 & 2,99 & 12,33 & 9,91\,$\pm$\,1,04 \\
+\midrule
+\multirow{5}{*}{TransnetBW} & Base & 0,139\,$\pm$\,0,003 & 2,40 & 9,15 & 7,64\,$\pm$\,0,27 \\
+ & Residual & \textbf{0,133\,$\pm$\,0,005} & 1,81 & 9,01 & 7,96\,$\pm$\,0,30 \\
+ & Hora & 0,152\,$\pm$\,0,007 & 1,87 & 10,20 & 7,81\,$\pm$\,0,77 \\
+ & Residual + hora & 0,164\,$\pm$\,0,008 & 1,81 & 10,76 & 7,65\,$\pm$\,0,54 \\
+ & Hora + 4 regiones & 0,153\,$\pm$\,0,010 & 3,16 & 9,45 & 7,38\,$\pm$\,0,63 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
