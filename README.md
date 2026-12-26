@@ -52,6 +52,3 @@ Los números del texto (`\nrmseLstm`, `\ssSarima`, `\testStart`, …) vienen de
 | Figura 2 | `paper/wwwe2027/figures/rmse_vs_horizonte.pdf` |
 
 Los tres se regeneran con `python -m src.wwwe2027` a partir de `results/pron_24h_*.csv`.
-
-**Nota:** `results/metricas.csv`, `results/pron_1h_*.csv` y `results/pron_dia_*.csv` no los genera
-el código actual ni se usan en el artículo; no deben compararse con sus resultados.
