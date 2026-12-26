@@ -148,18 +148,18 @@ La Tabla~\ref{tab:metricas} y la Fig.~\ref{fig:horizonte} resumen el desempeño.
 \input{tables/metricas_horario.tex}
 \input{tables/ic_ss.tex}
 
-\begin{figure}[!t]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=\columnwidth]{rmse_vs_horizonte.pdf}
-\caption{nRMSE por horizonte en el periodo de prueba. La banda indica $\pm$1 desviación estándar de la LSTM entre semillas.}
+\includegraphics[width=0.8\textwidth]{rmse_vs_horizonte.pdf}
+\caption{nRMSE por horizonte en el periodo de prueba. ARIMA: línea azul ancha; SARIMA: línea roja fina con triángulos (ambas casi coinciden). La banda indica $\pm$1 desviación estándar de la LSTM entre semillas.}
 \label{fig:horizonte}
-\end{figure}
+\end{figure*}
 
 La prueba de Diebold--Mariano (Tabla~\ref{tab:dm}) confirma este panorama. Frente a la persistencia, la LSTM no presenta diferencias significativas en el promedio de 1--24\,h en ningún TSO; solo es significativamente peor a $h=1$ en Amprion. Frente a ARIMA, la LSTM es significativamente peor a $h=1$ en tres TSO, y en el promedio diario solo en TransnetBW. Entre $h=6$ y $h=24$ solo hay diferencias significativas en 50Hertz ($h=6$) y TransnetBW ($h=24$), lo que refleja la potencia limitada de la prueba con 60 días. Para SARIMA frente a la persistencia (no incluido en la tabla), la prueba solo es significativa en 50Hertz a $h=1$ y $h=6$ ($p=0{,}001$) y en Amprion a $h=24$ ($p=0{,}04$), y en el promedio diario no lo es en ningún TSO. Ambos análisis coinciden en que la ventaja de los modelos lineales sobre la persistencia es estadísticamente frágil con este periodo de prueba y que la evidencia más clara corresponde a 50Hertz.
 
 \input{tables/dm_horario.tex}
 
-El error crece con el horizonte hasta $h\approx 12$--15 y luego disminuye hacia $h=24$ en todos los modelos (Fig.~\ref{fig:horizonte}). Como los orígenes están a medianoche, el último valor observado corresponde a las 23:00 y el horizonte $h=24$ a la misma hora del día siguiente, mientras que los horizontes intermedios corresponden a la tarde, cuando las condiciones difieren más de las nocturnas, probablemente por el ciclo diurno de la estabilidad atmosférica. La Fig.~\ref{fig:ejemplo} ilustra tres días de prueba con rampas pronunciadas: ARIMA arranca desde el último valor observado y relaja el pronóstico hacia la media, mientras que la LSTM produce trayectorias más suaves y con mayor dispersión entre semillas; ninguno de los dos anticipa la rampa del segundo día, lo que es esperable sin información meteorológica.
+La evolución del error con el horizonte depende del TSO (Fig.~\ref{fig:horizonte}). Sin contar la persistencia estacional, el error solo alcanza un máximo claro ($h\approx 13$--14) y disminuye después hasta $h=24$ en TenneT. En 50Hertz, ARIMA y SARIMA se mantienen casi estables desde $h\approx 13$, mientras que la LSTM y la persistencia crecen hasta $h\approx 19$ y 22, con un descenso leve al final. En Amprion y TransnetBW hay un máximo local hacia $h\approx 13$--15, un descenso hasta $h\approx 19$ y un nuevo aumento hasta $h=24$. Como los orígenes están a medianoche, el último valor observado y el horizonte $h=24$ corresponden a la misma hora del día, lo que podría contribuir al descenso observado en TenneT, pero no es un comportamiento general. Tampoco la ventaja de SARIMA se mantiene en todos los horizontes: en TransnetBW, a $h=1$, la persistencia obtiene un error menor (nRMSE de 1,69\,\% frente a 1,78\,\%), aunque la diferencia no es significativa ($p=0{,}77$). La Fig.~\ref{fig:ejemplo} ilustra tres días de prueba con rampas pronunciadas: ARIMA arranca desde el último valor observado y relaja el pronóstico hacia la media, mientras que la LSTM produce trayectorias más suaves y con mayor dispersión entre semillas; ninguno de los dos anticipa la rampa del segundo día, lo que es esperable sin información meteorológica.
 
 \begin{figure}[!t]
 \centering
