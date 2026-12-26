@@ -1,0 +1,243 @@
+% =====================================================================
+%  VERSIÓN CORTA REVISADA para el VIII International WWW Workshop
+%  on Wind and Wave Energy (UCM, 12-ene-2027).
+%  Requiere: figures/rmse_vs_horizonte.pdf (versión revisada) y refs.bib
+% =====================================================================
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\graphicspath{{figures/}}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+\begin{document}
+
+\title{Modelo predictivo LSTM para la generación eólica en los operadores de transmisión}
+
+\author{
+\IEEEauthorblockN{Fabian Camilo Castro Riveros}
+\IEEEauthorblockA{Facultad de Ingeniería\\
+Universidad de La Salle\\
+Bogotá, Colombia\\
+ORCID 0000-0002-5045-4006}
+\and
+\IEEEauthorblockN{Cesar Guevara}
+\IEEEauthorblockA{Departamento de Métodos Cuantitativos\\
+CUNEF Universidad\\
+Madrid, España\\
+ORCID 0000-0003-1571-5829}
+\and
+\IEEEauthorblockN{Matilde Santos Peñas}
+\IEEEauthorblockA{Dpto.\ de Arquitectura de Computadores\\ y Automática\\
+Universidad Complutense de Madrid\\
+Madrid, España\\
+ORCID 0000-0003-1993-8368}
+}
+
+\maketitle
+
+\begin{abstract}
+Se evalúa una red neuronal recurrente de memoria de largo y corto plazo (LSTM) para pronosticar la generación eólica horaria de las 24\,h siguientes en las cuatro zonas de los operadores del sistema de transmisión (TSO) de Alemania, a partir de datos abiertos con resolución de 15\,min. El estudio reformula un análisis público basado en un modelo autorregresivo integrado de media móvil (ARIMA) mediante un protocolo reproducible: partición cronológica, pronósticos con origen móvil diario sin fuga de información, cinco semillas por modelo y prueba de Diebold--Mariano. La LSTM, de dos capas y salida directa de 24 pasos, se compara con la persistencia, la persistencia estacional, ARIMA y su extensión estacional (SARIMA). En 60 días de prueba, la raíz del error cuadrático medio normalizada (nRMSE) fue en promedio 8,08\,\% para SARIMA, 8,14\,\% para ARIMA, 9,01\,\% para la persistencia y 9,25\,\% para la LSTM, que en el promedio de 1--24\,h no se diferenció significativamente de la persistencia ($p\geq 0{,}088$ en los cuatro TSO). Con información solo univariada, un modelo lineal bien identificado resulta una referencia exigente; el valor de la LSTM debe buscarse en la incorporación de entradas meteorológicas y espaciales.
+\end{abstract}
+
+\begin{IEEEkeywords}
+energía eólica, pronóstico de corto plazo, LSTM, ARIMA, series de tiempo.
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------------
+\section{Introducción}
+El pronóstico de la generación eólica es un insumo clave para el despacho, la gestión de reservas y la participación en los mercados de energía~\cite{giebel2011,hanifi2020}. Entre los métodos estadísticos, la familia Box--Jenkins, formada por los modelos autorregresivos integrados de media móvil (ARIMA) y su extensión estacional (SARIMA)~\cite{box2015}, sigue siendo una referencia por su interpretabilidad y bajo costo, mientras que las redes recurrentes con memoria de largo y corto plazo (LSTM, \emph{long short-term memory})~\cite{hochreiter1997} se han popularizado por su capacidad para modelar relaciones no lineales~\cite{wang2021,wu2022}, con resultados favorables en el pronóstico eólico de corto plazo~\cite{mora2021}. Más allá del pronóstico, el aprendizaje automático se aplica cada vez más a lo largo de la cadena de valor eólica: desde la detección de fallos en multiplicadoras mediante redes neuronales de grafos~\cite{coronel2026} hasta la selección de emplazamientos y la planificación de la operación y el mantenimiento (O\&M) de parques eólicos marinos flotantes con modelos sustitutos y condiciones metoceánicas~\cite{guevara2026ocean,guevara2027applied}. En todas estas tareas, la calidad del pronóstico de generación condiciona las decisiones operativas.
+
+Para que la comparación entre aprendizaje profundo y modelos lineales sea concluyente, la evaluación debe hacerse fuera de la muestra y frente a una referencia de persistencia~\cite{madsen2005}. Este trabajo parte de un cuaderno público que ajusta ARIMA a la generación eólica de los cuatro operadores del sistema de transmisión (TSO, \emph{transmission system operators}) alemanes~\cite{kaggleNotebook}, sustituye ese modelo por una LSTM y plantea la pregunta: \emph{con la misma información univariada y un protocolo sin fuga de información, ¿mejora una LSTM el pronóstico horario de las 24\,h siguientes frente a ARIMA, SARIMA y la persistencia?} Este estudio es un avance de una línea de investigación doctoral en curso.
+
+% ---------------------------------------------------------------------
+\section{Datos}
+Se usa el conjunto abierto \emph{Wind Power Generation Data}~\cite{kaggleData}, con la generación eólica de los cuatro TSO de Alemania (TenneT, 50Hertz, Amprion y TransnetBW) cada 15\,min entre el 23/08/2019 y el 22/09/2020. Como la documentación no especifica la unidad de medida, los errores se comparan en forma normalizada. Los valores atípicos aislados se corrigen con un filtro de Hampel~\cite{hampel1974} y la serie se agrega a promedios horarios (9528\,h por TSO). La partición es cronológica: ajuste (23/08/2019--21/06/2020), validación (el 10\,\% final previo a la prueba) y prueba (25/07/2020--22/09/2020, 60 días). Las series tienen alta variabilidad (coeficiente de variación cercano a 1), un ciclo diario débil y un ciclo anual marcado, con máxima producción en invierno; la prueba cae, por tanto, en la estación de menor producción.
+
+% ---------------------------------------------------------------------
+\section{Metodología}
+
+\subsection{Flujo de trabajo}
+La Fig.~\ref{fig:flujo} resume el proceso seguido. Los datos de 15\,min de los cuatro TSO se convierten de formato ancho a una serie continua, se depuran con el filtro de Hampel y se agregan a promedios horarios. La serie se divide cronológicamente en ajuste, validación y prueba: el ajuste fija los parámetros; la validación detiene el entrenamiento de la LSTM y elige hiperparámetros; la prueba solo se usa al final para comparar modelos. La LSTM y las líneas base generan, con el mismo origen móvil, pronósticos de 24\,h por cada día de prueba. Los errores se comparan por horizonte con la raíz del error cuadrático medio normalizada (nRMSE), la habilidad frente a la persistencia (SS, \emph{skill score}) y la prueba de Diebold--Mariano (DM). Esta separación evita que la información de prueba influya en la construcción de los modelos.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  node distance=3.2mm,
+  caja/.style={draw, rounded corners=2pt, align=center, text width=0.86\columnwidth, inner sep=2.5pt, fill=gray!8},
+  modelo/.style={draw, rounded corners=2pt, align=center, minimum width=0.25\columnwidth, minimum height=8mm, inner sep=2pt, fill=white},
+  flecha/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[caja] (datos) {\textbf{1. Datos abiertos}\\ 4 TSO de Alemania, 15\,min, 23/08/2019--22/09/2020};
+\node[caja, below=of datos] (prep) {\textbf{2. Preprocesamiento}\\ formato ancho $\rightarrow$ serie continua\\ filtro de Hampel $\cdot$ promedio horario};
+\node[caja, below=of prep] (part) {\textbf{3. Partición cronológica}\\ ajuste (parámetros) $\cdot$ validación (hiperparámetros)\\ prueba (60 días)};
+\node[modelo, below=7mm of part] (arima) {ARIMA /\\ SARIMA};
+\node[modelo, left=2mm of arima] (pers) {Persistencia\\ y pers.\ estacional};
+\node[modelo, right=2mm of arima, fill=gray!25] (lstm) {\textbf{LSTM}\\ (5 semillas)};
+\node[draw, dashed, rounded corners=2pt, fit=(pers)(arima)(lstm), inner sep=2.5pt, label={[font=\scriptsize, anchor=south west, inner sep=1pt]north west:\textbf{4. Modelos}}] (mods) {};
+\node[caja, below=6mm of mods] (pron) {\textbf{5. Pronóstico con origen móvil}\\ cada día a las 00:00 $\rightarrow$ próximas 24\,h, sin reestimación};
+\node[caja, below=of pron] (eval) {\textbf{6. Evaluación}\\ nRMSE por horizonte $\cdot$ habilidad frente a persistencia\\ prueba de Diebold--Mariano};
+\draw[flecha] (datos) -- (prep);
+\draw[flecha] (prep) -- (part);
+\draw[flecha] (part) -- (mods);
+\draw[flecha] (mods) -- (pron);
+\draw[flecha] (pron) -- (eval);
+\end{tikzpicture}
+\caption{Flujo de trabajo del estudio, desde los datos abiertos hasta la evaluación de los pronósticos.}
+\label{fig:flujo}
+\end{figure}
+
+\subsection{Esquema de pronóstico}
+Todos los modelos se evalúan con origen móvil: a las 00:00 de cada día de prueba (origen $o$) se pronostican los valores $y_{o+h-1}$, $h=1,\dots,24$, usando solo observaciones hasta $o-1$. Los parámetros se estiman antes de la prueba; durante ella solo se actualiza el estado de los modelos o su ventana de entrada, sin reestimación.
+
+\subsection{Modelo LSTM}
+La red apila dos capas LSTM~\cite{hochreiter1997} de 64 unidades y una capa lineal que produce directamente los 24 horizontes a partir del último estado oculto (estrategia multisalida, sin recursión). La entrada es una ventana de $L=48$\,h con la potencia estandarizada y el seno y coseno de la hora del día. Se minimiza el error cuadrático medio (MSE) con el optimizador Adam (\emph{adaptive moment estimation}, tasa $10^{-3}$), lotes de 128, \emph{dropout} de 0,2, recorte de gradiente y parada temprana (paciencia de 20 épocas) sobre la validación. La Tabla~\ref{tab:hiper} resume los hiperparámetros, elegidos solo con validación. La implementación usa PyTorch~\cite{paszke2019}.
+
+Cada configuración de la LSTM se entrenó con cinco semillas distintas; en prueba se reporta la media y la desviación estándar del error entre semillas, de modo que el resultado no dependa de una sola inicialización.
+
+\begin{table}[!t]
+\centering
+\caption{Hiperparámetros de la LSTM}
+\label{tab:hiper}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Hiperparámetro & Valor \\
+\midrule
+Capas LSTM / unidades por capa & 2 / 64 \\
+\emph{Dropout} & 0,2 \\
+Capa de salida & Lineal, 24 horizontes \\
+Ventana de entrada $L$ & 48\,h \\
+Variables de entrada & Potencia estandarizada, \\
+ & $\sin$ y $\cos$ de la hora del día \\
+Función de pérdida & MSE \\
+Optimizador / tasa de aprendizaje & Adam / $10^{-3}$ \\
+Tamaño de lote & 128 \\
+Recorte de gradiente & Sí \\
+Parada temprana & Paciencia de 20 épocas \\
+Semillas & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Líneas base y evaluación}
+\textbf{Persistencia}: $\hat y_{o+h-1}=y_{o-1}$, el último valor observado se mantiene en los 24 horizontes. \textbf{Persistencia estacional}: $\hat y_{o+h-1}=y_{o+h-25}$, se repite el valor observado a la misma hora del día anterior, es decir, una persistencia con periodo de 24\,h; no tiene parámetros y a $h=24$ coincide por construcción con la persistencia. \textbf{ARIMA}$(p,d,q)$ y \textbf{SARIMA}$(p,d,q)(P,D,Q)_{24}$~\cite{box2015}: el orden $d$ se fija con las pruebas de Dickey--Fuller aumentada (ADF)~\cite{dickey1979} y de Kwiatkowski--Phillips--Schmidt--Shin (KPSS)~\cite{kwiatkowski1992}, y los demás órdenes minimizan el criterio de información de Akaike (AIC)~\cite{akaike1974}.
+
+Se calculan la raíz del error cuadrático medio (RMSE) normalizada por la capacidad aproximada de cada zona (máximo previo a la prueba), $\mathrm{nRMSE}=100\,\mathrm{RMSE}/\hat P_{\max}$, y la habilidad frente a la persistencia, $\mathrm{SS}=100\,(1-\mathrm{RMSE}/\mathrm{RMSE}_{\mathrm{pers}})$~\cite{madsen2005}. La significancia se contrasta con la prueba DM bilateral con la corrección de Harvey et~al.~\cite{diebold1995,harvey1997}, con pérdida cuadrática y $n=60$ orígenes; para el promedio de 1--24\,h, la pérdida es el error cuadrático medio de cada día, y para la LSTM, la media de las cinco semillas.
+
+% ---------------------------------------------------------------------
+\section{Resultados}
+El AIC seleccionó ARIMA(2,1,2), salvo en Amprion (3,1,3), y la parte estacional $(1,0,1)_{24}$ en todos los TSO. La Tabla~\ref{tab:resultados} y la Fig.~\ref{fig:horizonte} resumen el desempeño en prueba. SARIMA obtuvo el menor error medio de 1--24\,h en los cuatro TSO, con una mejora sobre la persistencia de entre 5 y 16\,\% del RMSE, seguido muy de cerca por ARIMA (nRMSE medio de 8,08 y 8,14\,\%). Esta ventaja no se mantiene en todos los horizontes: en TransnetBW, a $h=1$, la persistencia (1,69\,\%) supera a SARIMA (1,78\,\%) y a ARIMA (1,77\,\%), aunque ninguna de las dos diferencias es significativa ($p\geq 0{,}77$), y en Amprion la persistencia también es ligeramente mejor que SARIMA entre $h=10$ y $h=17$. La persistencia estacional fue el peor modelo en promedio (nRMSE de 13,82\,\%), como cabe esperar con un ciclo diario débil.
+
+La LSTM quedó al nivel de la persistencia en TenneT, 50Hertz y Amprion y por debajo de ella en TransnetBW. La dispersión entre semillas no altera la conclusión: en ningún TSO la LSTM supera de forma consistente a la persistencia ni a SARIMA en el promedio de 1--24\,h.
+
+\begin{table}[!t]
+\centering
+\caption{nRMSE (\%) en el periodo de prueba (60 orígenes) y habilidad frente a la persistencia (SS, \%). LSTM: media $\pm$ desviación estándar de 5 semillas. En negrita, el menor error por TSO.}
+\label{tab:resultados}
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+TSO & Modelo & $h=1$ & $h=24$ & 1--24\,h & SS \\
+\midrule
+\multirow{5}{*}{TenneT}
+ & Persistencia & 1,55 & 10,58 & 9,93 & -- \\
+ & Pers.\ estacional & 10,01 & 10,58 & 14,15 & $-$42,4 \\
+ & ARIMA & 1,04 & 8,87 & 9,08 & 8,6 \\
+ & SARIMA & \textbf{1,02} & \textbf{8,83} & \textbf{8,99} & \textbf{9,5} \\
+ & LSTM & 1,62 & 10,42 & 9,92\,$\pm$\,0,39 & 0,2 \\
+\midrule
+\multirow{5}{*}{50Hertz}
+ & Persistencia & 1,74 & 13,59 & 10,86 & -- \\
+ & Pers.\ estacional & 13,27 & 13,59 & 14,70 & $-$35,4 \\
+ & ARIMA & \textbf{0,91} & 10,42 & 9,18 & 15,5 \\
+ & SARIMA & 0,94 & \textbf{10,28} & \textbf{9,10} & \textbf{16,1} \\
+ & LSTM & 1,87 & 13,11 & 10,75\,$\pm$\,0,55 & 1,0 \\
+\midrule
+\multirow{5}{*}{Amprion}
+ & Persistencia & 1,48 & 12,59 & 8,55 & -- \\
+ & Pers.\ estacional & 13,50 & 12,59 & 14,42 & $-$68,7 \\
+ & ARIMA & \textbf{1,20} & \textbf{10,21} & 8,10 & 5,2 \\
+ & SARIMA & \textbf{1,20} & 10,24 & \textbf{8,09} & \textbf{5,3} \\
+ & LSTM & 1,96 & 11,17 & 8,51\,$\pm$\,0,30 & 0,4 \\
+\midrule
+\multirow{5}{*}{TransnetBW}
+ & Persistencia & \textbf{1,69} & 9,46 & 6,71 & -- \\
+ & Pers.\ estacional & 10,08 & 9,46 & 12,04 & $-$79,4 \\
+ & ARIMA & 1,77 & \textbf{7,75} & 6,21 & 7,4 \\
+ & SARIMA & 1,78 & \textbf{7,75} & \textbf{6,12} & \textbf{8,8} \\
+ & LSTM & 1,87 & 10,20 & 7,81\,$\pm$\,0,77 & $-$16,4 \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{Media\\(4 TSO)}}
+ & Persistencia & 1,62 & 11,55 & 9,01 & -- \\
+ & Pers.\ estacional & 11,72 & 11,55 & 13,82 & $-$56,5 \\
+ & ARIMA & \textbf{1,23} & 9,31 & 8,14 & 9,2 \\
+ & SARIMA & 1,24 & \textbf{9,28} & \textbf{8,08} & \textbf{9,9} \\
+ & LSTM & 1,83 & 11,22 & 9,25 & $-$3,7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{rmse_vs_horizonte.pdf}
+\caption{nRMSE por horizonte en el periodo de prueba. ARIMA se dibuja como una línea azul ancha y SARIMA como una línea roja fina con triángulos, porque sus curvas casi coinciden (difieren como máximo en 0,5 puntos porcentuales). La banda gris indica $\pm$1 desviación estándar (d.e.) de la LSTM entre semillas. La escala vertical de TransnetBW es distinta.}
+\label{fig:horizonte}
+\end{figure*}
+
+\begin{table}[!t]
+\centering
+\caption{Prueba de Diebold--Mariano: estadístico DM y valor $p$ entre paréntesis. Un valor negativo favorece al primer modelo. En negrita, $p<0{,}05$.}
+\label{tab:dm}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+TSO & $h=1$ & $h=24$ & 1--24\,h \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{LSTM frente a persistencia}} \\
+TenneT & 0,48 (0,635) & $-$0,13 (0,894) & $-$0,02 (0,987) \\
+50Hertz & 0,38 (0,702) & $-$0,39 (0,695) & $-$0,12 (0,906) \\
+Amprion & \textbf{2,58 (0,012)} & $-$1,70 (0,094) & $-$0,06 (0,949) \\
+TransnetBW & 1,12 (0,267) & 0,77 (0,443) & 1,73 (0,088) \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{LSTM frente a ARIMA}} \\
+TenneT & \textbf{5,37 ($<$0,001)} & 1,97 (0,053) & 1,10 (0,274) \\
+50Hertz & \textbf{2,14 (0,037)} & 1,62 (0,111) & 1,95 (0,056) \\
+Amprion & \textbf{3,97 ($<$0,001)} & 1,64 (0,107) & 0,83 (0,411) \\
+TransnetBW & 0,38 (0,705) & \textbf{3,19 (0,002)} & \textbf{3,21 (0,002)} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{SARIMA frente a persistencia}} \\
+TenneT & $-$1,44 (0,155) & $-$1,21 (0,233) & $-$0,77 (0,446) \\
+50Hertz & \textbf{$-$3,54 ($<$0,001)} & $-$1,27 (0,210) & $-$1,29 (0,203) \\
+Amprion & $-$1,57 (0,122) & \textbf{$-$2,07 (0,043)} & $-$0,93 (0,357) \\
+TransnetBW & 0,29 (0,772) & $-$1,91 (0,062) & $-$1,05 (0,297) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:dm} recoge los resultados de la prueba DM. En el promedio de 1--24\,h, la LSTM no se diferencia significativamente de la persistencia en ningún TSO ($p$ entre 0,088 y 0,987); a $h=1$ es significativamente peor en Amprion ($p=0{,}012$). Frente a ARIMA, la LSTM es significativamente peor a $h=1$ en TenneT, 50Hertz y Amprion, y en TransnetBW lo es a $h=24$ y en el promedio de 1--24\,h ($p=0{,}002$ en ambos casos). La ventaja de SARIMA sobre la persistencia no es significativa en el promedio de 1--24\,h en ningún TSO ($p\geq 0{,}203$); entre los horizontes de la Tabla~\ref{tab:dm}, solo lo es a $h=1$ en 50Hertz ($p<0{,}001$) y a $h=24$ en Amprion ($p=0{,}043$). Con solo 60 días de prueba la potencia de los contrastes es limitada y, al no aplicarse corrección por comparaciones múltiples, los valores $p$ cercanos a 0,05 deben interpretarse con cautela.
+
+La evolución del error con el horizonte depende del TSO (Fig.~\ref{fig:horizonte}). Sin contar la persistencia estacional, cuyo perfil es distinto, el error crece en las primeras horas en todos los casos, pero solo en TenneT alcanza un máximo claro ($h\approx 13$--14) y después disminuye hasta $h=24$. En 50Hertz, ARIMA y SARIMA se mantienen casi estables desde $h\approx 13$, mientras que la LSTM y la persistencia siguen creciendo hasta $h\approx 19$ y 22, con un descenso leve al final. En Amprion y TransnetBW, en cambio, hay un máximo local hacia $h\approx 13$--15, un descenso hasta $h\approx 19$ y un nuevo aumento hasta $h=24$, donde la persistencia y la LSTM alcanzan su mayor error, y ARIMA y SARIMA vuelven a valores próximos a su máximo. Por tanto, la reducción del error hacia las 24\,h no es un comportamiento general. Como los orígenes están a medianoche, el último valor observado y el horizonte $h=24$ corresponden a la misma hora del día, lo que podría contribuir al descenso observado en TenneT, pero este efecto no basta para compensar la pérdida de información con el horizonte en Amprion y TransnetBW.
+
+% ---------------------------------------------------------------------
+\section{Discusión y conclusiones}
+Con información estrictamente univariada, la LSTM no superó a un ARIMA identificado con rigor en el pronóstico de las 24\,h siguientes y apenas igualó a la persistencia. Este resultado negativo es informativo: sustituir ARIMA por una LSTM no garantiza una mejora, y la persistencia es una referencia imprescindible, que a una hora incluso supera a SARIMA en TransnetBW. Dos factores pueden explicarlo: sin variables meteorológicas, la predictibilidad más allá de unas horas es baja para cualquier modelo~\cite{giebel2011}, y en los primeros horizontes ARIMA incorpora exactamente el último valor observado, mientras que la LSTM debe aprenderlo.
+
+Las conclusiones están acotadas por un solo año de datos, una única ventana de prueba de verano y la ausencia de información exógena. El trabajo futuro, que forma parte de la tesis doctoral del primer autor, incluye incorporar la velocidad del viento de reanálisis o de modelos numéricos, entradas multirregionales, validación con origen móvil a lo largo de todo el año y pronósticos probabilísticos. El código, los datos y los resultados están disponibles en \url{https://github.com/estfabiancastro-ai/articulo-eolica}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
