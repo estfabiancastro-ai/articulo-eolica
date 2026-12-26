@@ -13,6 +13,8 @@ from statsmodels.stats.diagnostic import acorr_ljungbox
 
 from . import config as C
 
+plt.rcParams["pdf.fonttype"] = 42   # fuentes TrueType incrustadas (requisito habitual de IEEE)
+
 # estilo por modelo: color (sobrio), línea y marcador distintos -> legible en B/N
 MODEL_STYLE = {
     "Persistencia":     dict(color="#4a4a4a", ls="--", marker="s", mfc="white"),
@@ -137,27 +139,45 @@ def ljung_box_p(resid, lag=24):
 
 
 # --------------------------------------------------------------- figuras ---
+# Fig. de nRMSE por horizonte: ARIMA y SARIMA casi coinciden, por lo que ARIMA se dibuja como
+# línea ancha y clara y SARIMA encima, fina y con triángulos.
+HORIZON_STYLE = {
+    "Pers. estacional": dict(color="#8a8a8a", ls=":", lw=1.3, marker="v", ms=3.5, mfc="white", zorder=2),
+    "Persistencia":     dict(color="#4a4a4a", ls="--", lw=1.2, marker="s", ms=3.3, mfc="white", zorder=3),
+    "ARIMA":            dict(color="#6baed6", ls="-", lw=4.2, zorder=4, solid_capstyle="round"),
+    "LSTM":             dict(color="#111111", ls="-", lw=1.2, marker="D", ms=3, mfc="#111111", zorder=5),
+    "SARIMA":           dict(color="#b03a00", ls="-", lw=1.2, marker="^", ms=4, mfc="#b03a00", zorder=6),
+}
+HORIZON_OFFSET = {"Persistencia": 0, "Pers. estacional": 1, "SARIMA": 1, "LSTM": 2}
+
+
 def plot_rmse_horizon(curves, lstm_sd, fname="rmse_vs_horizonte.pdf"):
-    """curves: {tso: DataFrame(index=h, columns=modelo) nRMSE}; lstm_sd: {tso: Serie desv. est.}
-    Marcadores en h = 1, 4, 7, ... (cada 3 h)."""
-    fig, axes = plt.subplots(2, 2, figsize=(7, 4.6), sharex=True)
+    """curves: {tso: DataFrame(index=h, columns=modelo) nRMSE}; lstm_sd: {tso: desv. est.}
+    Marcadores cada 3 h, desfasados por modelo."""
+    fig, axes = plt.subplots(2, 2, figsize=(7.16, 4.9), sharex=True)
     for ax, (tso, df) in zip(axes.ravel(), curves.items()):
         sd = lstm_sd[tso]
-        ax.fill_between(df.index, df["LSTM"] - sd, df["LSTM"] + sd, label="LSTM $\\pm$1 d.e.",
-                        zorder=0, **BAND)
-        for m in df.columns:
-            line(ax, df.index, df[m], m)
-        ax.set_title(tso, fontsize=8)
+        ax.fill_between(df.index, df["LSTM"] - sd, df["LSTM"] + sd, facecolor="0.85",
+                        edgecolor="none", zorder=0, label="LSTM $\\pm$1 d.e.")
+        for m, st in HORIZON_STYLE.items():
+            every = {} if m == "ARIMA" else dict(markevery=(HORIZON_OFFSET[m], 3))
+            ax.plot(df.index, df[m], label=m, mec=st["color"], **st, **every)
+        ax.set_title(tso, fontsize=9, loc="left")
+        ax.set_xlim(0.4, 24.6); ax.set_xticks([1, 6, 12, 18, 24])
+        ax.set_ylim(0, 16 if tso == "TransnetBW" else 19)
+        ax.yaxis.set_major_locator(mticker.MultipleLocator(4))
+        ax.grid(axis="y", color="0.9", lw=0.6); ax.set_axisbelow(True)
         _style(ax)
+        ax.tick_params(labelsize=7.5)
     for ax in axes[1]:
-        ax.set_xlabel("Horizonte h (horas)", fontsize=8); ax.set_xticks([1, 6, 12, 18, 24])
+        ax.set_xlabel("Horizonte h (horas)", fontsize=9)
     for ax in axes[:, 0]:
-        ax.set_ylabel("nRMSE (%)", fontsize=8)
+        ax.set_ylabel("nRMSE (%)", fontsize=9)
     h, l = axes[0, 0].get_legend_handles_labels()
-    order = [l.index(m) for m in list(curves[next(iter(curves))].columns)] + [0]
-    fig.legend([h[i] for i in order], [l[i] for i in order], loc="upper center", ncol=6,
-               frameon=False, fontsize=7, handlelength=3)
+    order = [l.index(m) for m in ("Persistencia", "Pers. estacional", "ARIMA", "SARIMA", "LSTM")] + [0]
     fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.legend([h[i] for i in order], [l[i] for i in order], loc="upper center", ncol=6,
+               frameon=False, fontsize=8, handlelength=2.6, columnspacing=1.4)
     _save(fig, fname)
 
 
